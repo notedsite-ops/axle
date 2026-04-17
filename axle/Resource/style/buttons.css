@@ -1,0 +1,10 @@
+/* Styling for interactive UI buttons */
+.button-tag {
+    color: #FFFFFF;
+    background-color: #0055FF;
+    border-radius: 0.1;
+}
+
+.button-tag:hover {
+    background-color: #00AAFF;
+}

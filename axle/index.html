@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Axle Engine VR</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: sans-serif; overflow: hidden; }
+        
+        #boot-hud {
+            position: absolute; width: 100%; height: 100%; z-index: 1000;
+            background: #000; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* The 3D Box Effect */
+        .container {
+            background: #000;
+            border: 12px solid #fff;
+            padding: 60px;
+            width: 550px;
+            /* Offset shadow creates the "box behind it" look for VR shifting */
+            box-shadow: 25px 25px 0px rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .title { font-size: 56px; font-weight: 900; line-height: 0.9; margin-bottom: 10px; letter-spacing: -2px; }
+        .sub-header { font-size: 24px; font-weight: 900; margin-bottom: 30px; letter-spacing: 2px; }
+        .build-tag { position: absolute; top: 15px; right: 20px; font-size: 10px; color: #444; font-weight: bold; }
+        
+        #status-display { font-size: 14px; margin-bottom: 40px; font-weight: bold; text-transform: uppercase; }
+        
+        .action-stack { display: flex; flex-direction: column; gap: 15px; }
+        .hw-row { display: flex; gap: 15px; margin-bottom: 10px; }
+        
+        button { 
+            background: #fff; color: #000; border: none; 
+            padding: 22px; cursor: pointer; text-transform: uppercase; 
+            font-weight: 900; font-size: 16px; transition: background 0.1s;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+        button:hover { background: #ccc; }
+        button.ghost { background: #000; color: #fff; border: 3px solid #fff; padding: 19px; }
+        button.ghost:hover { background: #111; }
+        
+        .flex-1 { flex: 1; }
+        .manifest-box { border-left: 6px solid #fff; padding: 20px; margin: 20px 0; font-size: 15px; background: #0a0a0a; }
+    </style>
+</head>
+<body>
+
+    <div id="boot-hud">
+        <div class="container">
+            <div class="build-tag">v1.19.3.1223</div>
+            <div class="title">AXLE</div>
+            <div class="sub-header">ENGINE</div>
+            
+            <div id="status-display">Hardware Selection Required</div>
+
+            <div id="ui-controls" class="action-stack">
+                <div class="hw-row">
+                    <button class="flex-1" onclick="initHardware('PC')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+                        Computer
+                    </button>
+                    <button class="flex-1" onclick="initHardware('VR')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21 9h-2V7c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v2H3c-1.1 0-2 .9-2 2v5c0 1.1.9 2 2 2h2v2h2v-2h10v2h2v-2h2c1.1 0 2-.9 2-2v-5c0-1.1-.9-2-2-2zm-14-2h10v2H7V7zm14 9H3v-5h18v5z"/></svg>
+                        Headset
+                    </button>
+                </div>
+                <button onclick="openManifest()">Sync Online Assets</button>
+                <button onclick="loadChoice('offline')" class="ghost">Use Local Storage</button>
+                <button onclick="bypassAll()" class="ghost">Skip Synchronization</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('status-display');
+        const ui = document.getElementById('ui-controls');
+        let mode = 'PC';
+
+        function initHardware(type) {
+            mode = type;
+            display.innerText = "Hardware configured: " + type;
+        }
+
+        function openManifest() {
+            if (!navigator.onLine) {
+                display.innerText = "Error: No connection detected. Revert to local.";
+                return;
+            }
+
+            display.innerHTML = "Confirming synchronization manifest:";
+            ui.innerHTML = `
+                <div class="manifest-box">
+                    CORE: AFRAME v1.4.2<br>
+                    PHYSICS: BUILT IN v4.2.2<br>
+                    EXTENSIONS: AXLE VR v7.0.0
+                </div>
+                <button onclick="loadChoice('online')">Start Sync</button>
+                <button onclick="loadChoice('online_no_dl')" class="ghost">Sync Without Saving</button>
+                <button onclick="restoreMain()" class="ghost">Back</button>
+            `;
+        }
+
+        function restoreMain() {
+            display.innerText = "Select hardware initialization path.";
+            ui.innerHTML = `
+                <div class="hw-row">
+                    <button class="flex-1" onclick="initHardware('PC')">Computer</button>
+                    <button class="flex-1" onclick="initHardware('VR')">Headset</button>
+                </div>
+                <button onclick="openManifest()">Sync Online Assets</button>
+                <button onclick="loadChoice('offline')" class="ghost">Use Local Storage</button>
+                <button onclick="bypassAll()" class="ghost">Skip Synchronization</button>
+            `;
+        }
+
+        function loadChoice(type) {
+            ui.innerHTML = "";
+            display.innerText = "Fetching core components...";
+            
+            const sources = (type === 'offline') ? [
+                "Resource/extscripts/aframe.js",
+                "Resource/extscripts/aframe-physics-system.js",
+                "Resource/extscripts/aframe-extras.js",
+                "Resource/extscripts/alerts.js"
+            ] : [
+                "https://aframe.io/releases/1.4.2/aframe.min.js",
+                "https://cdn.jsdelivr.net/gh/c-frame/aframe-physics-system@v4.2.2/dist/aframe-physics-system.min.js",
+                "https://cdn.jsdelivr.net/gh/c-frame/aframe-extras@7.0.0/dist/aframe-extras.min.js",
+                "Resource/extscripts/alerts.js"
+            ];
+            
+            runLoader(sources);
+        }
+
+        function bypassAll() {
+            ui.innerHTML = "";
+            display.innerText = "Bypassing sync... Initializing.";
+            launchEngine();
+        }
+
+        function runLoader(list) {
+            let count = 0;
+            list.forEach(src => {
+                const s = document.createElement('script');
+                s.src = src;
+                s.onload = () => {
+                    count++;
+                    if (count === list.length) launchEngine();
+                };
+                s.onerror = () => {
+                    // Feedback for 500 errors or failed resources
+                    display.innerHTML = "<span style='color:red'>Critical sync error: " + src.split('/').pop() + "</span>";
+                };
+                document.head.appendChild(s);
+            });
+        }
+
+        function launchEngine() {
+            display.innerText = "Generating world...";
+            
+            /* Scene creation delayed until scripts are confirmed. 
+               This prevents "null (reading 'hasLoaded')" errors.
+            */
+            document.body.insertAdjacentHTML('beforeend', `
+                <a-scene id="mainScene" physics="gravity: -9.8" xr-mode-ui="enabled: ${mode === 'VR'}">
+                    <a-sky color="#050505"></a-sky>
+                    <a-entity id="rig" position="0 0 0">
+                        <a-entity id="mainCamera" camera look-controls position="0 1.6 0"></a-entity>
+                    </a-entity>
+                </a-scene>
+            `);
+
+            fetch('Resource/world/worlddata.json')
+                .then(res => res.json())
+                .then(data => {
+                    const scene = document.querySelector('a-scene');
+                    data.forEach(obj => {
+                        if (obj.type === "3D") {
+                            let item = document.createElement(obj.mesh === "Ball" ? 'a-sphere' : 'a-box');
+                            item.setAttribute('position', `${obj.xyz.x} ${obj.xyz.y} ${obj.xyz.z}`);
+                            item.setAttribute('color', "#fff");
+                            item.setAttribute(obj.frozen ? 'static-body' : 'dynamic-body', '');
+                            scene.appendChild(item);
+                        }
+                    });
+                    document.getElementById('boot-hud').remove();
+                })
+                .catch(() => { display.innerText = "Failed to load world data map."; });
+        }
+    </script>
+</body>
+</html>

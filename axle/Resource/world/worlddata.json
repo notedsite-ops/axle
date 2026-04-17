@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Floor",
+    "type": "3D",
+    "sound_class": "NoSound",
+    "xyz": {"x": 0, "y": 0, "z": 0},
+    "mesh": "Block",
+    "texture": "",
+    "color": "#111",
+    "weight": 0,
+    "bounciness": 0.1,
+    "grabbable": false,
+    "frozen": true,
+    "js_triggers": ""
+  },
+  {
+    "name": "Metal_Cube",
+    "type": "3D",
+    "sound_class": "NoSound",
+    "xyz": {"x": -1, "y": 3, "z": -3},
+    "mesh": "Block",
+    "texture": "",
+    "color": "#AAA",
+    "weight": 2.0,
+    "bounciness": 0.2,
+    "grabbable": true,
+    "frozen": false,
+    "js_triggers": ""
+  },
+  {
+    "name": "Welcome_UI",
+    "type": "UI",
+    "style_tag": "header-tag",
+    "pos": {"x": 0, "y": 2.5},
+    "text": "Press Up-Up-Down-Down-Left-Right for PC Mode"
+  }
+]
